@@ -1,0 +1,6 @@
+api/target/
+api/data/
+*.db
+.idea/
+.vscode/
+.DS_Store

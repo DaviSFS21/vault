@@ -1,0 +1,41 @@
+name: vault
+
+services:
+  api:
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /app
+    command: ./mvnw -B quarkus:dev -Dquarkus.http.host=0.0.0.0 -Ddebug=false
+    environment:
+      VAULT_DB_PATH: /data/vault.db
+    volumes:
+      - ./api:/app
+      - maven-cache:/root/.m2
+      - vault-data:/data
+    ports:
+      - "8080:8080"
+    networks:
+      - vault
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev"
+    environment:
+      API_URL: http://api:8080
+    volumes:
+      - ./web:/app
+      - web-node-modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+    networks:
+      - vault
+
+volumes:
+  maven-cache:
+  vault-data:
+  web-node-modules:
+
+networks:
+  vault:
